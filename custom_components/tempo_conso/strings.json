@@ -1,0 +1,38 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Configurer Analyse Tempo EDF",
+        "data": {
+          "entity_id":    "Entité HA de consommation (sensor.*)",
+          "history_days": "Nombre de jours d'historique",
+          "puissance_kva":"Puissance souscrite (kVA)",
+          "alt_nom":      "Nom du tarif alternatif",
+          "alt_hp":       "Prix HP alternatif (€/kWh)",
+          "alt_hc":       "Prix HC alternatif (€/kWh)",
+          "alt_abo":      "Abonnement alternatif (€/mois)",
+          "cron_hour":    "Heure d'analyse quotidienne",
+          "cron_minute":  "Minute d'analyse quotidienne"
+        }
+      }
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Options Analyse Tempo EDF",
+        "data": {
+          "entity_id":    "Entité HA de consommation (sensor.*)",
+          "history_days": "Nombre de jours d'historique",
+          "puissance_kva":"Puissance souscrite (kVA)",
+          "alt_nom":      "Nom du tarif alternatif",
+          "alt_hp":       "Prix HP alternatif (€/kWh)",
+          "alt_hc":       "Prix HC alternatif (€/kWh)",
+          "alt_abo":      "Abonnement alternatif (€/mois)",
+          "cron_hour":    "Heure d'analyse quotidienne",
+          "cron_minute":  "Minute d'analyse quotidienne"
+        }
+      }
+    }
+  }
+}

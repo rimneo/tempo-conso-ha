@@ -1,0 +1,12 @@
+{
+  "domain": "tempo_conso",
+  "name": "Analyse Tempo EDF",
+  "version": "1.0.0",
+  "config_flow": true,
+  "dependencies": ["recorder"],
+  "requirements": [],
+  "codeowners": [],
+  "iot_class": "cloud_polling",
+  "documentation": "https://github.com/VOTRE_REPO/tempo-conso-ha",
+  "issue_tracker": "https://github.com/VOTRE_REPO/tempo-conso-ha/issues"
+}
