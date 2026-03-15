@@ -1,0 +1,142 @@
+title: Analyse Tempo EDF
+views:
+  - title: Consommation Tempo
+    icon: mdi:lightning-bolt
+    cards:
+
+      # ── Bouton déclencheur + dernière MAJ ─────────────────────────────────────
+      - type: horizontal-stack
+        cards:
+          - type: button
+            entity: button.analyse_tempo_edf_analyser_maintenant
+            name: Relancer l'analyse
+            icon: mdi:refresh
+            tap_action:
+              action: call-service
+              service: button.press
+              target:
+                entity_id: button.analyse_tempo_edf_analyser_maintenant
+
+          - type: entity
+            entity: sensor.analyse_tempo_edf_derniere_mise_a_jour
+            name: Dernière mise à jour
+            icon: mdi:clock-check
+
+      # ── Résumé annuel ──────────────────────────────────────────────────────────
+      - type: glance
+        title: Bilan annuel
+        entities:
+          - entity: sensor.analyse_tempo_edf_consommation_annuelle
+            name: Consommation
+          - entity: sensor.analyse_tempo_edf_cout_annuel_tempo
+            name: Coût Tempo
+          - entity: sensor.analyse_tempo_edf_cout_annuel_alternatif
+            name: Coût alternatif
+          - entity: sensor.analyse_tempo_edf_economies_vs_alternatif
+            name: Économies
+
+      # ── Mois courant ──────────────────────────────────────────────────────────
+      - type: entities
+        title: Mois courant
+        entities:
+          - entity: sensor.analyse_tempo_edf_mois_courant
+            name: Coût total
+          - type: attribute
+            entity: sensor.analyse_tempo_edf_mois_courant
+            attribute: kwh_total
+            name: Consommation (kWh)
+            icon: mdi:lightning-bolt
+          - type: attribute
+            entity: sensor.analyse_tempo_edf_mois_courant
+            attribute: bleu_kwh
+            name: Bleu (kWh)
+            icon: mdi:circle
+          - type: attribute
+            entity: sensor.analyse_tempo_edf_mois_courant
+            attribute: blanc_kwh
+            name: Blanc (kWh)
+            icon: mdi:circle-outline
+          - type: attribute
+            entity: sensor.analyse_tempo_edf_mois_courant
+            attribute: rouge_kwh
+            name: Rouge (kWh)
+            icon: mdi:circle
+
+      # ── Consommation mensuelle par couleur (stacked bar) ─────────────────────
+      - type: custom:apexcharts-card
+        header:
+          show: true
+          title: Consommation mensuelle par couleur Tempo (kWh)
+        update_interval: 60min
+        apex_config:
+          chart:
+            type: bar
+            stacked: true
+            height: 300
+          xaxis:
+            type: category
+        series:
+          - entity: sensor.analyse_tempo_edf_historique
+            name: Bleu
+            color: "#1565C0"
+            data_generator: |
+              const a = entity.attributes;
+              return (a.months || []).map((m, i) => ({ x: m, y: (a.kwh_bleu_hp[i]||0)+(a.kwh_bleu_hc[i]||0) }));
+          - entity: sensor.analyse_tempo_edf_historique
+            name: Blanc
+            color: "#90A4AE"
+            data_generator: |
+              const a = entity.attributes;
+              return (a.months || []).map((m, i) => ({ x: m, y: (a.kwh_blanc_hp[i]||0)+(a.kwh_blanc_hc[i]||0) }));
+          - entity: sensor.analyse_tempo_edf_historique
+            name: Rouge
+            color: "#C62828"
+            data_generator: |
+              const a = entity.attributes;
+              return (a.months || []).map((m, i) => ({ x: m, y: (a.kwh_rouge_hp[i]||0)+(a.kwh_rouge_hc[i]||0) }));
+
+      # ── Comparaison coûts mensuels (Tempo vs alternatif) ─────────────────────
+      - type: custom:apexcharts-card
+        header:
+          show: true
+          title: "Cout mensuel - Tempo vs alternatif (euros)"
+        update_interval: 60min
+        apex_config:
+          chart:
+            type: bar
+            height: 300
+          xaxis:
+            type: category
+        series:
+          - entity: sensor.analyse_tempo_edf_historique
+            name: Tempo
+            color: "#E53935"
+            data_generator: |
+              const a = entity.attributes;
+              return (a.months || []).map((m, i) => ({ x: m, y: a.cout_tempo[i]||0 }));
+          - entity: sensor.analyse_tempo_edf_historique
+            name: Alternatif
+            color: "#43A047"
+            data_generator: |
+              const a = entity.attributes;
+              return (a.months || []).map((m, i) => ({ x: m, y: a.cout_alt[i]||0 }));
+
+      # ── Économies mensuelles ───────────────────────────────────────────────────
+      - type: custom:apexcharts-card
+        header:
+          show: true
+          title: "Economies mensuelles Tempo vs alternatif (euros)"
+        update_interval: 60min
+        apex_config:
+          chart:
+            type: bar
+            height: 250
+          xaxis:
+            type: category
+        series:
+          - entity: sensor.analyse_tempo_edf_historique
+            name: "Gain (euros)"
+            color: "#7B1FA2"
+            data_generator: |
+              const a = entity.attributes;
+              return (a.months || []).map((m, i) => ({ x: m, y: a.gain_eur[i]||0 }));
