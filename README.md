@@ -21,7 +21,7 @@ Intégration HACS qui analyse votre consommation électrique sur le tarif **EDF 
 ## Installation via HACS
 
 1. HACS → Intégrations → Menu ⋮ → **Dépôts personnalisés**
-2. Ajouter `https://github.com/VOTRE_REPO/tempo-conso-ha` — catégorie **Intégration**
+2. Ajouter `https://github.com/assneo/tempo-conso-ha` — catégorie **Intégration**
 3. Rechercher **Analyse Tempo EDF** → Installer
 4. Redémarrer Home Assistant
 
