@@ -47,13 +47,28 @@ async def async_fetch_ha_statistics(
 
     rows = []
     for row in stats_raw.get(entity_id, []):
-        rows.append({
-            "start": int(row.start.timestamp() * 1000),
-            "sum":   row.sum,
-            "mean":  row.mean,
-            "min":   row.min,
-            "max":   row.max,
-        })
+        # HA 2024+ retourne des dicts, versions antérieures des StatisticsRow
+        if isinstance(row, dict):
+            start_ts = row["start"]
+            if hasattr(start_ts, "timestamp"):
+                start_ms = int(start_ts.timestamp() * 1000)
+            else:
+                start_ms = int(start_ts * 1000)
+            rows.append({
+                "start": start_ms,
+                "sum":   row.get("sum"),
+                "mean":  row.get("mean"),
+                "min":   row.get("min"),
+                "max":   row.get("max"),
+            })
+        else:
+            rows.append({
+                "start": int(row.start.timestamp() * 1000),
+                "sum":   row.sum,
+                "mean":  row.mean,
+                "min":   row.min,
+                "max":   row.max,
+            })
     rows.sort(key=lambda x: x["start"])
     _LOGGER.debug("HA recorder: %d enregistrements", len(rows))
     return rows
