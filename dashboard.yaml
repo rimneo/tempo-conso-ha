@@ -22,6 +22,17 @@ views:
             name: Dernière mise à jour
             icon: mdi:clock-check
 
+      # ── Paramètres tarif alternatif ───────────────────────────────────────────
+      - type: entities
+        title: Tarif alternatif (comparaison)
+        entities:
+          - entity: number.analyse_tempo_edf_tarif_hp
+            name: Prix HP (€/kWh)
+          - entity: number.analyse_tempo_edf_tarif_hc
+            name: Prix HC (€/kWh)
+          - entity: number.analyse_tempo_edf_abonnement
+            name: Abonnement (€/mois)
+
       # ── Résumé annuel ──────────────────────────────────────────────────────────
       - type: glance
         title: Bilan annuel

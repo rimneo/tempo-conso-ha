@@ -26,7 +26,7 @@ class TempoCoordinator(DataUpdateCoordinator):
         self.entry = entry
 
     async def _async_update_data(self) -> dict:
-        cfg = self.entry.data
+        cfg = {**self.entry.data, **self.entry.options}
         try:
             cal   = await fetcher.async_fetch_tempo_calendar(self.hass)
             stats = await fetcher.async_fetch_ha_statistics(
