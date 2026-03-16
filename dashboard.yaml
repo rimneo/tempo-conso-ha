@@ -26,11 +26,11 @@ views:
       - type: entities
         title: Tarif alternatif (comparaison)
         entities:
-          - entity: number.analyse_tempo_edf_tarif_hp
+          - entity: number.analyse_tempo_edf_tarif_alternatif_hp
             name: Prix HP (€/kWh)
-          - entity: number.analyse_tempo_edf_tarif_hc
+          - entity: number.analyse_tempo_edf_tarif_alternatif_hc
             name: Prix HC (€/kWh)
-          - entity: number.analyse_tempo_edf_abonnement
+          - entity: number.analyse_tempo_edf_abonnement_alternatif
             name: Abonnement (€/mois)
 
       # ── Résumé annuel ──────────────────────────────────────────────────────────
