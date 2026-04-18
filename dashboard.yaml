@@ -62,16 +62,19 @@ views:
             attribute: bleu_kwh
             name: Bleu (kWh)
             icon: mdi:circle
+            icon_color: "#1565C0"
           - type: attribute
             entity: sensor.analyse_tempo_edf_mois_courant
             attribute: blanc_kwh
             name: Blanc (kWh)
             icon: mdi:circle-outline
+            icon_color: "#90A4AE"
           - type: attribute
             entity: sensor.analyse_tempo_edf_mois_courant
             attribute: rouge_kwh
             name: Rouge (kWh)
             icon: mdi:circle
+            icon_color: "#C62828"
 
       # ── Consommation mensuelle par couleur (stacked bar) ─────────────────────
       - type: custom:apexcharts-card
