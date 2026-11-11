@@ -7,6 +7,6 @@
   "requirements": [],
   "codeowners": [],
   "iot_class": "cloud_polling",
-  "documentation": "https://github.com/assneo/tempo-conso-ha",
-  "issue_tracker": "https://github.com/assneo/tempo-conso-ha/issues"
+  "documentation": "https://github.com/rimNeo/tempo-conso-ha",
+  "issue_tracker": "https://github.com/rimNeo/tempo-conso-ha/issues"
 }
