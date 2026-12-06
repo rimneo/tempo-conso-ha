@@ -21,6 +21,7 @@ class TempoCoordinator(DataUpdateCoordinator):
             hass,
             _LOGGER,
             name=DOMAIN,
+            config_entry=entry,
             update_interval=None,
         )
         self.entry = entry
