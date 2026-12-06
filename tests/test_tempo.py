@@ -34,8 +34,10 @@ def fetch():
     with patch("custom_components.tempo_conso.fetcher.async_fetch_tempo_calendar",
                AsyncMock(return_value=_cal())) as c, \
          patch("custom_components.tempo_conso.fetcher.async_fetch_ha_statistics",
-               AsyncMock(return_value=_stats())) as s:
-        yield c, s
+               AsyncMock(return_value=_stats())) as s, \
+         patch("custom_components.tempo_conso.config_flow._has_statistics",
+               AsyncMock(return_value=True)) as h:
+        yield c, s, h
 
 
 async def _setup(hass, **kw):
@@ -80,7 +82,7 @@ async def test_setup_entities(hass: HomeAssistant, fetch):
 
 async def test_number_set_triggers_refresh(hass: HomeAssistant, fetch):
     entry = await _setup(hass)
-    _, stats = fetch
+    _, stats, _ = fetch
     n = stats.await_count
     nid = next(s.entity_id for s in hass.states.async_all() if s.entity_id.startswith("number.") and s.entity_id.endswith("_peak_price") and "off_peak" not in s.entity_id)
     await hass.services.async_call("number", "set_value", {"entity_id": nid, "value": 0.2}, blocking=True)
@@ -92,7 +94,7 @@ async def test_number_set_triggers_refresh(hass: HomeAssistant, fetch):
 
 async def test_button_refresh(hass: HomeAssistant, fetch):
     await _setup(hass)
-    _, stats = fetch
+    _, stats, _ = fetch
     n = stats.await_count
     bid = next(s.entity_id for s in hass.states.async_all() if s.entity_id.startswith("button."))
     await hass.services.async_call("button", "press", {"entity_id": bid}, blocking=True)
@@ -185,3 +187,56 @@ async def test_failure_after_success_retries(hass: HomeAssistant, fetch):
     async_fire_time_changed(hass, dt_util.utcnow() + timedelta(minutes=31))
     await hass.async_block_till_done()
     assert coordinator.last_update_success
+
+
+async def test_config_flow_no_statistics(hass: HomeAssistant, fetch):
+    fetch[2].return_value = False
+    r = await hass.config_entries.flow.async_init(DOMAIN, context={"source": config_entries.SOURCE_USER})
+    r = await hass.config_entries.flow.async_configure(r["flow_id"], DATA)
+    assert r["type"] == FlowResultType.FORM and r["errors"] == {"entity_id": "no_statistics"}
+
+
+async def test_reconfigure_from_setup_retry_reloads(hass: HomeAssistant, fetch):
+    fetch[1].return_value = []
+    entry = MockConfigEntry(domain=DOMAIN, data=DATA, unique_id=ENTITY, version=1, minor_version=2)
+    entry.add_to_hass(hass)
+    assert not await hass.config_entries.async_setup(entry.entry_id)
+    assert entry.state is config_entries.ConfigEntryState.SETUP_RETRY
+    fetch[1].return_value = _stats()
+    r = await entry.start_reconfigure_flow(hass)
+    r = await hass.config_entries.flow.async_configure(r["flow_id"], {"entity_id": "sensor.nouveau"})
+    assert r["reason"] == "reconfigure_successful"
+    await hass.async_block_till_done()
+    assert entry.state is config_entries.ConfigEntryState.LOADED
+
+
+async def test_reconfigure_no_statistics(hass: HomeAssistant, fetch):
+    entry = await _setup(hass)
+    fetch[2].return_value = False
+    r = await entry.start_reconfigure_flow(hass)
+    r = await hass.config_entries.flow.async_configure(r["flow_id"], {"entity_id": "sensor.vide"})
+    assert r["type"] == FlowResultType.FORM and r["errors"] == {"entity_id": "no_statistics"}
+    assert entry.unique_id == ENTITY
+
+
+async def test_sensors_keep_data_after_failed_refresh(hass: HomeAssistant, fetch):
+    entry = await _setup(hass)
+    fetch[1].side_effect = RuntimeError("panne")
+    await entry.runtime_data.async_refresh()
+    assert not entry.runtime_data.last_update_success
+    state = hass.states.get("sensor.analyse_tempo_edf_annual_consumption")
+    assert state is not None and state.state != "unavailable"
+
+
+async def test_retry_cancelled_on_unload(hass: HomeAssistant, fetch):
+    from homeassistant.util import dt as dt_util
+    from pytest_homeassistant_custom_component.common import async_fire_time_changed
+
+    entry = await _setup(hass)
+    fetch[1].side_effect = RuntimeError("panne")
+    await entry.runtime_data.async_refresh()
+    calls = fetch[1].await_count
+    assert await hass.config_entries.async_unload(entry.entry_id)
+    async_fire_time_changed(hass, dt_util.utcnow() + timedelta(minutes=31))
+    await hass.async_block_till_done()
+    assert fetch[1].await_count == calls

@@ -1,5 +1,8 @@
 {
   "config": {
+    "error": {
+      "no_statistics": "This entity has no long-term statistics (state_class and recorder required)."
+    },
     "abort": {
       "already_configured": "This entity is already configured.",
       "reconfigure_successful": "Entity updated."
