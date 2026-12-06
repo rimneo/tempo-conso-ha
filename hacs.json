@@ -1,4 +1,5 @@
 {
   "name": "Analyse Tempo EDF",
-  "category": "integration"
+  "category": "integration",
+  "homeassistant": "2024.11.0"
 }
