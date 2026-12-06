@@ -51,7 +51,7 @@ class TempoOptionsFlow(config_entries.OptionsFlow):
         if user_input is not None:
             return self.async_create_entry(title="", data=user_input)
 
-        current = self.config_entry.data
+        current = {**self.config_entry.data, **self.config_entry.options}
         schema = vol.Schema({
             vol.Required("entity_id",    default=current.get("entity_id",    "sensor.ch1_energy")): str,
             vol.Required("history_days", default=current.get("history_days", 365)): vol.All(int, vol.Range(min=30, max=730)),

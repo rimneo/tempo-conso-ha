@@ -22,8 +22,9 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
 
     # Planification quotidienne à l'heure configurée
-    cron_hour   = entry.data.get("cron_hour",   6)
-    cron_minute = entry.data.get("cron_minute", 0)
+    cfg = {**entry.data, **entry.options}
+    cron_hour   = cfg.get("cron_hour",   6)
+    cron_minute = cfg.get("cron_minute", 0)
 
     async def _scheduled_refresh(_now) -> None:
         await coordinator.async_request_refresh()
@@ -37,8 +38,14 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
             second=0,
         )
     )
+    entry.async_on_unload(entry.add_update_listener(_async_options_updated))
     _LOGGER.info("Analyse Tempo planifiée à %02d:%02d", cron_hour, cron_minute)
     return True
+
+
+async def _async_options_updated(hass: HomeAssistant, entry: ConfigEntry) -> None:
+    """Recharge l'entrée quand les options changent."""
+    await hass.config_entries.async_reload(entry.entry_id)
 
 
 async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
