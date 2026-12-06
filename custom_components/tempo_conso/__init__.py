@@ -25,10 +25,13 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     cron_hour   = entry.data.get("cron_hour",   6)
     cron_minute = entry.data.get("cron_minute", 0)
 
+    async def _scheduled_refresh(_now) -> None:
+        await coordinator.async_request_refresh()
+
     entry.async_on_unload(
         async_track_time_change(
             hass,
-            coordinator.async_refresh,
+            _scheduled_refresh,
             hour=cron_hour,
             minute=cron_minute,
             second=0,
