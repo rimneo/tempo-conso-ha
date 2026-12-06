@@ -31,7 +31,7 @@ Paramètres → Appareils et services → **+ Ajouter une intégration** → *An
 
 | Champ | Description | Défaut |
 |-------|-------------|--------|
-| Entité HA | `sensor.*` avec statistiques long-terme | `sensor.ch1_energy` |
+| Entité HA | `sensor.*` avec statistiques long-terme (non modifiable ensuite) | `sensor.ch1_energy` |
 | Jours d'historique | Période d'analyse | 365 |
 | Tarif alternatif | Nom affiché | HP/HC |
 | Prix HP alternatif | €/kWh TTC | 0.1827 |
@@ -41,6 +41,8 @@ Paramètres → Appareils et services → **+ Ajouter une intégration** → *An
 | Minute analyse | Minute du cron quotidien | 0 |
 
 ## Sensors créés
+
+Chaque entrée crée un appareil nommé `Analyse Tempo EDF (<entité source>)`. Les identifiants d'entité ci-dessous dépendent du nom de l'appareil et de la langue de HA : ils sont donnés à titre indicatif.
 
 | Entité | Description |
 |--------|-------------|

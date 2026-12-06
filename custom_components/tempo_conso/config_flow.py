@@ -4,6 +4,7 @@ from __future__ import annotations
 import voluptuous as vol
 from homeassistant import config_entries
 from homeassistant.core import callback
+from homeassistant.helpers import selector
 
 from .const import DOMAIN
 
@@ -13,8 +14,12 @@ def _clamp(value, lo: float, hi: float) -> float:
     return min(max(float(value), lo), hi)
 
 
+ENTITY_SELECTOR = selector.EntitySelector(
+    selector.EntitySelectorConfig(domain="sensor")
+)
+
 STEP_USER_SCHEMA = vol.Schema({
-    vol.Required("entity_id",    default="sensor.ch1_energy"): str,
+    vol.Required("entity_id",    default="sensor.ch1_energy"): ENTITY_SELECTOR,
     vol.Required("history_days", default=365): vol.All(int, vol.Range(min=30, max=730)),
     vol.Required("alt_nom",      default="HP/HC"): str,
     vol.Required("alt_hp",       default=0.1827): vol.All(vol.Coerce(float), vol.Range(min=0.01, max=1.0)),
@@ -35,7 +40,7 @@ class TempoConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
             await self.async_set_unique_id(user_input["entity_id"])
             self._abort_if_unique_id_configured()
             return self.async_create_entry(
-                title="Analyse Tempo EDF",
+                title=f"Analyse Tempo EDF ({user_input['entity_id']})",
                 data=user_input,
             )
         return self.async_show_form(
@@ -50,7 +55,7 @@ class TempoConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
 
 
 class TempoOptionsFlow(config_entries.OptionsFlow):
-    """Modification des options après installation."""
+    """Modification des options (l'entité source reste figée : elle porte le unique_id)."""
 
     async def async_step_init(self, user_input=None):
         if user_input is not None:
@@ -58,7 +63,6 @@ class TempoOptionsFlow(config_entries.OptionsFlow):
 
         current = {**self.config_entry.data, **self.config_entry.options}
         schema = vol.Schema({
-            vol.Required("entity_id",    default=current.get("entity_id",    "sensor.ch1_energy")): str,
             vol.Required("history_days", default=current.get("history_days", 365)): vol.All(int, vol.Range(min=30, max=730)),
             vol.Required("alt_nom",      default=current.get("alt_nom",      "HP/HC")): str,
             vol.Required("alt_hp",       default=_clamp(current.get("alt_hp", 0.1827), 0.01, 1.0)): vol.All(vol.Coerce(float), vol.Range(min=0.01, max=1.0)),

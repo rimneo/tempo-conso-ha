@@ -1,20 +1,20 @@
 {
   "config": {
     "abort": {
-      "already_configured": "Cette entité est déjà configurée."
+      "already_configured": "This entity is already configured."
     },
     "step": {
       "user": {
-        "title": "Configurer Analyse Tempo EDF",
+        "title": "Set up Tempo EDF Analysis",
         "data": {
-          "entity_id":    "Entité HA de consommation (sensor.*)",
-          "history_days": "Nombre de jours d'historique",
-          "alt_nom":      "Nom du tarif alternatif",
-          "alt_hp":       "Prix HP alternatif (€/kWh TTC)",
-          "alt_hc":       "Prix HC alternatif (€/kWh TTC)",
-          "alt_abo":      "Abonnement alternatif (€/mois TTC)",
-          "cron_hour":    "Heure d'analyse quotidienne (0-23)",
-          "cron_minute":  "Minute d'analyse quotidienne (0-59)"
+          "entity_id":    "Consumption entity (sensor.*)",
+          "history_days": "Days of history",
+          "alt_nom":      "Alternative tariff name",
+          "alt_hp":       "Alternative peak price (€/kWh incl. tax)",
+          "alt_hc":       "Alternative off-peak price (€/kWh incl. tax)",
+          "alt_abo":      "Alternative subscription (€/month incl. tax)",
+          "cron_hour":    "Daily analysis hour (0-23)",
+          "cron_minute":  "Daily analysis minute (0-59)"
         }
       }
     }
@@ -22,18 +22,36 @@
   "options": {
     "step": {
       "init": {
-        "title": "Options Analyse Tempo EDF",
+        "title": "Tempo EDF Analysis options",
         "data": {
-          "entity_id":    "Entité HA de consommation (sensor.*)",
-          "history_days": "Nombre de jours d'historique",
-          "alt_nom":      "Nom du tarif alternatif",
-          "alt_hp":       "Prix HP alternatif (€/kWh TTC)",
-          "alt_hc":       "Prix HC alternatif (€/kWh TTC)",
-          "alt_abo":      "Abonnement alternatif (€/mois TTC)",
-          "cron_hour":    "Heure d'analyse quotidienne (0-23)",
-          "cron_minute":  "Minute d'analyse quotidienne (0-59)"
+          "history_days": "Days of history",
+          "alt_nom":      "Alternative tariff name",
+          "alt_hp":       "Alternative peak price (€/kWh incl. tax)",
+          "alt_hc":       "Alternative off-peak price (€/kWh incl. tax)",
+          "alt_abo":      "Alternative subscription (€/month incl. tax)",
+          "cron_hour":    "Daily analysis hour (0-23)",
+          "cron_minute":  "Daily analysis minute (0-59)"
         }
       }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "annuel_kwh":   { "name": "Annual consumption" },
+      "annuel_cout":  { "name": "Annual Tempo cost" },
+      "alt_cout":     { "name": "Annual alternative cost" },
+      "economies":    { "name": "Savings vs alternative" },
+      "mois_courant": { "name": "Current month" },
+      "historique":   { "name": "History" },
+      "derniere_maj": { "name": "Last update" }
+    },
+    "number": {
+      "alt_hp":  { "name": "Alternative peak price" },
+      "alt_hc":  { "name": "Alternative off-peak price" },
+      "alt_abo": { "name": "Alternative subscription" }
+    },
+    "button": {
+      "analyser": { "name": "Analyze now" }
     }
   }
 }

@@ -24,7 +24,6 @@
       "init": {
         "title": "Tempo EDF Analysis options",
         "data": {
-          "entity_id":    "Consumption entity (sensor.*)",
           "history_days": "Days of history",
           "alt_nom":      "Alternative tariff name",
           "alt_hp":       "Alternative peak price (€/kWh incl. tax)",
@@ -34,6 +33,25 @@
           "cron_minute":  "Daily analysis minute (0-59)"
         }
       }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "annuel_kwh":   { "name": "Annual consumption" },
+      "annuel_cout":  { "name": "Annual Tempo cost" },
+      "alt_cout":     { "name": "Annual alternative cost" },
+      "economies":    { "name": "Savings vs alternative" },
+      "mois_courant": { "name": "Current month" },
+      "historique":   { "name": "History" },
+      "derniere_maj": { "name": "Last update" }
+    },
+    "number": {
+      "alt_hp":  { "name": "Alternative peak price" },
+      "alt_hc":  { "name": "Alternative off-peak price" },
+      "alt_abo": { "name": "Alternative subscription" }
+    },
+    "button": {
+      "analyser": { "name": "Analyze now" }
     }
   }
 }

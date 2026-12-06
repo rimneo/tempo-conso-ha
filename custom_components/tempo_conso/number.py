@@ -8,13 +8,11 @@ from homeassistant.components.number import (
     NumberEntityDescription,
     NumberMode,
 )
-from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
-from homeassistant.helpers.device_registry import DeviceInfo
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
-from .const import DOMAIN
-from .coordinator import TempoCoordinator
+from .coordinator import TempoConfigEntry, TempoCoordinator
+from .entity import build_device_info
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -25,7 +23,7 @@ class TempoNumberDescription(NumberEntityDescription):
 NUMBER_TYPES: list[TempoNumberDescription] = [
     TempoNumberDescription(
         key="alt_hp",
-        name="Tarif alternatif HP",
+        translation_key="alt_hp",
         native_unit_of_measurement="€/kWh",
         native_min_value=0.01,
         native_max_value=1.0,
@@ -36,7 +34,7 @@ NUMBER_TYPES: list[TempoNumberDescription] = [
     ),
     TempoNumberDescription(
         key="alt_hc",
-        name="Tarif alternatif HC",
+        translation_key="alt_hc",
         native_unit_of_measurement="€/kWh",
         native_min_value=0.01,
         native_max_value=1.0,
@@ -47,7 +45,7 @@ NUMBER_TYPES: list[TempoNumberDescription] = [
     ),
     TempoNumberDescription(
         key="alt_abo",
-        name="Abonnement alternatif",
+        translation_key="alt_abo",
         native_unit_of_measurement="€/mois",
         native_min_value=0.0,
         native_max_value=100.0,
@@ -60,7 +58,7 @@ NUMBER_TYPES: list[TempoNumberDescription] = [
 
 
 async def async_setup_entry(
-    hass: HomeAssistant, entry: ConfigEntry, async_add_entities: AddEntitiesCallback
+    hass: HomeAssistant, entry: TempoConfigEntry, async_add_entities: AddEntitiesCallback
 ) -> None:
     coordinator: TempoCoordinator = entry.runtime_data
     async_add_entities(TempoNumber(coordinator, desc) for desc in NUMBER_TYPES)
@@ -73,17 +71,13 @@ class TempoNumber(NumberEntity):
     def __init__(self, coordinator: TempoCoordinator, description: TempoNumberDescription) -> None:
         self._coordinator = coordinator
         self.entity_description = description
-        self._attr_unique_id = f"{coordinator.entry.entry_id}_{description.key}"
-        self._attr_device_info = DeviceInfo(
-            identifiers={(DOMAIN, coordinator.entry.entry_id)},
-            name="Analyse Tempo EDF",
-            manufacturer="Custom",
-            model="tempo-conso",
-        )
+        self._attr_unique_id = f"{coordinator.config_entry.entry_id}_{description.key}"
+        self._attr_device_info = build_device_info(coordinator.config_entry)
 
     @property
     def native_value(self) -> float:
-        cfg = {**self._coordinator.entry.data, **self._coordinator.entry.options}
+        entry = self._coordinator.config_entry
+        cfg = {**entry.data, **entry.options}
         return cfg.get(self.entity_description.key, self.entity_description.default)
 
     async def async_added_to_hass(self) -> None:
@@ -95,10 +89,10 @@ class TempoNumber(NumberEntity):
     async def async_set_native_value(self, value: float) -> None:
         """Sauvegarde la nouvelle valeur ; le listener d'options relance l'analyse."""
         new_options = {
-            **self._coordinator.entry.options,
+            **self._coordinator.config_entry.options,
             self.entity_description.key: value,
         }
         self.hass.config_entries.async_update_entry(
-            self._coordinator.entry, options=new_options
+            self._coordinator.config_entry, options=new_options
         )
         self.async_write_ha_state()

@@ -24,7 +24,6 @@
       "init": {
         "title": "Options Analyse Tempo EDF",
         "data": {
-          "entity_id":    "Entité HA de consommation (sensor.*)",
           "history_days": "Nombre de jours d'historique",
           "alt_nom":      "Nom du tarif alternatif",
           "alt_hp":       "Prix HP alternatif (€/kWh TTC)",
@@ -34,6 +33,25 @@
           "cron_minute":  "Minute d'analyse quotidienne (0-59)"
         }
       }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "annuel_kwh":   { "name": "Consommation annuelle" },
+      "annuel_cout":  { "name": "Coût annuel Tempo" },
+      "alt_cout":     { "name": "Coût annuel alternatif" },
+      "economies":    { "name": "Économies vs alternatif" },
+      "mois_courant": { "name": "Mois courant" },
+      "historique":   { "name": "Historique" },
+      "derniere_maj": { "name": "Dernière mise à jour" }
+    },
+    "number": {
+      "alt_hp":  { "name": "Tarif alternatif HP" },
+      "alt_hc":  { "name": "Tarif alternatif HC" },
+      "alt_abo": { "name": "Abonnement alternatif" }
+    },
+    "button": {
+      "analyser": { "name": "Analyser maintenant" }
     }
   }
 }

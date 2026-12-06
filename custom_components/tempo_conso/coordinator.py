@@ -13,10 +13,13 @@ from . import analyser, fetcher
 _LOGGER = logging.getLogger(__name__)
 
 
+TempoConfigEntry = ConfigEntry["TempoCoordinator"]
+
+
 class TempoCoordinator(DataUpdateCoordinator):
     """Coordonnateur principal — pas de rafraîchissement automatique (géré via scheduler)."""
 
-    def __init__(self, hass: HomeAssistant, entry: ConfigEntry) -> None:
+    def __init__(self, hass: HomeAssistant, entry: TempoConfigEntry) -> None:
         super().__init__(
             hass,
             _LOGGER,
@@ -24,10 +27,9 @@ class TempoCoordinator(DataUpdateCoordinator):
             config_entry=entry,
             update_interval=None,
         )
-        self.entry = entry
 
     async def _async_update_data(self) -> dict:
-        cfg = {**self.entry.data, **self.entry.options}
+        cfg = {**self.config_entry.data, **self.config_entry.options}
         try:
             cal   = await fetcher.async_fetch_tempo_calendar(self.hass)
             stats = await fetcher.async_fetch_ha_statistics(
