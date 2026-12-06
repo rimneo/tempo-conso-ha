@@ -26,7 +26,9 @@ def _abo_tempo(d: date) -> float:
     for debut, fin, eur in ABONNEMENT_TEMPO:
         if debut <= d <= fin:
             return eur
-    return ABONNEMENT_TEMPO[-1][2]
+    # Hors table : tarif le plus proche (premier avant la table, dernier après)
+    idx = 0 if d < ABONNEMENT_TEMPO[0][0] else -1
+    return ABONNEMENT_TEMPO[idx][2]
 
 
 def build_hourly(stats: list[dict], cal: dict) -> list[dict]:
