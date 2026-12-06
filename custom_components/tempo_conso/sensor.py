@@ -110,6 +110,11 @@ class TempoSensor(CoordinatorEntity[TempoCoordinator], SensorEntity):
         self._attr_device_info = build_device_info(coordinator.config_entry)
 
     @property
+    def available(self) -> bool:
+        """Garde les dernières données valides pendant une panne passagère."""
+        return self.coordinator.data is not None
+
+    @property
     def native_value(self):
         if self.coordinator.data is None:
             return None
