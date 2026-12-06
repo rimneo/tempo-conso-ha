@@ -1,12 +1,12 @@
 {
   "domain": "tempo_conso",
   "name": "Analyse Tempo EDF",
-  "version": "1.0.1",
+  "codeowners": [],
   "config_flow": true,
   "dependencies": ["recorder"],
-  "requirements": [],
-  "codeowners": [],
-  "iot_class": "cloud_polling",
   "documentation": "https://github.com/rimNeo/tempo-conso-ha",
-  "issue_tracker": "https://github.com/rimNeo/tempo-conso-ha/issues"
+  "iot_class": "cloud_polling",
+  "issue_tracker": "https://github.com/rimNeo/tempo-conso-ha/issues",
+  "requirements": [],
+  "version": "1.0.2"
 }
