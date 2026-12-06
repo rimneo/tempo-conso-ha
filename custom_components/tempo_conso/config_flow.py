@@ -34,6 +34,7 @@ class TempoConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
     """Flux de configuration initial."""
 
     VERSION = 1
+    MINOR_VERSION = 2
 
     async def async_step_user(self, user_input=None):
         if user_input is not None:

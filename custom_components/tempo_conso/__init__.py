@@ -12,16 +12,29 @@ _LOGGER = logging.getLogger(__name__)
 PLATFORMS = ["sensor", "button", "number"]
 
 
-async def async_setup_entry(hass: HomeAssistant, entry: TempoConfigEntry) -> bool:
-    # Migration : les entrées créées avant l'ajout du unique_id n'en ont pas
-    if entry.unique_id is None:
-        entity_id = entry.data["entity_id"]
-        if not any(
+async def async_migrate_entry(hass: HomeAssistant, entry: TempoConfigEntry) -> bool:
+    """1.1 : entity_id déplacé des options vers data, unique_id posé."""
+    if entry.version > 1:
+        return False
+
+    if entry.minor_version < 2:
+        # L'entité source était modifiable via l'OptionsFlow (clé dans options)
+        entity_id = entry.options.get("entity_id", entry.data.get("entity_id"))
+        data = {**entry.data, "entity_id": entity_id}
+        options = {k: v for k, v in entry.options.items() if k != "entity_id"}
+        unique_id = entry.unique_id
+        if unique_id is None and not any(
             other.unique_id == entity_id
             for other in hass.config_entries.async_entries(entry.domain)
         ):
-            hass.config_entries.async_update_entry(entry, unique_id=entity_id)
+            unique_id = entity_id
+        hass.config_entries.async_update_entry(
+            entry, data=data, options=options, unique_id=unique_id, minor_version=2
+        )
+    return True
 
+
+async def async_setup_entry(hass: HomeAssistant, entry: TempoConfigEntry) -> bool:
     coordinator = TempoCoordinator(hass, entry)
     await coordinator.async_config_entry_first_refresh()
 
