@@ -10,11 +10,10 @@ from .const import DOMAIN
 STEP_USER_SCHEMA = vol.Schema({
     vol.Required("entity_id",    default="sensor.ch1_energy"): str,
     vol.Required("history_days", default=365): vol.All(int, vol.Range(min=30, max=730)),
-    vol.Required("puissance_kva",default=9):   vol.All(int, vol.Range(min=3, max=36)),
     vol.Required("alt_nom",      default="HP/HC"): str,
-    vol.Required("alt_hp",       default=0.1827): vol.Coerce(float),
-    vol.Required("alt_hc",       default=0.1409): vol.Coerce(float),
-    vol.Required("alt_abo",      default=18.66):  vol.Coerce(float),
+    vol.Required("alt_hp",       default=0.1827): vol.All(vol.Coerce(float), vol.Range(min=0.01, max=1.0)),
+    vol.Required("alt_hc",       default=0.1409): vol.All(vol.Coerce(float), vol.Range(min=0.01, max=1.0)),
+    vol.Required("alt_abo",      default=18.66):  vol.All(vol.Coerce(float), vol.Range(min=0.0, max=100.0)),
     vol.Required("cron_hour",    default=6):  vol.All(int, vol.Range(min=0, max=23)),
     vol.Required("cron_minute",  default=0):  vol.All(int, vol.Range(min=0, max=59)),
 })
@@ -55,11 +54,10 @@ class TempoOptionsFlow(config_entries.OptionsFlow):
         schema = vol.Schema({
             vol.Required("entity_id",    default=current.get("entity_id",    "sensor.ch1_energy")): str,
             vol.Required("history_days", default=current.get("history_days", 365)): vol.All(int, vol.Range(min=30, max=730)),
-            vol.Required("puissance_kva",default=current.get("puissance_kva",9)):   vol.All(int, vol.Range(min=3, max=36)),
             vol.Required("alt_nom",      default=current.get("alt_nom",      "HP/HC")): str,
-            vol.Required("alt_hp",       default=current.get("alt_hp",       0.1827)): vol.Coerce(float),
-            vol.Required("alt_hc",       default=current.get("alt_hc",       0.1409)): vol.Coerce(float),
-            vol.Required("alt_abo",      default=current.get("alt_abo",      18.66)):  vol.Coerce(float),
+            vol.Required("alt_hp",       default=current.get("alt_hp",       0.1827)): vol.All(vol.Coerce(float), vol.Range(min=0.01, max=1.0)),
+            vol.Required("alt_hc",       default=current.get("alt_hc",       0.1409)): vol.All(vol.Coerce(float), vol.Range(min=0.01, max=1.0)),
+            vol.Required("alt_abo",      default=current.get("alt_abo",      18.66)): vol.All(vol.Coerce(float), vol.Range(min=0.0, max=100.0)),
             vol.Required("cron_hour",    default=current.get("cron_hour",    6)):  vol.All(int, vol.Range(min=0, max=23)),
             vol.Required("cron_minute",  default=current.get("cron_minute",  0)):  vol.All(int, vol.Range(min=0, max=59)),
         })
