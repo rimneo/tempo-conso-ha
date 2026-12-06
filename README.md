@@ -64,6 +64,15 @@ L'entrée s'affiche sous le titre `Analyse Tempo EDF (<entité source>)`. L'appa
 | `number.analyse_tempo_edf_abonnement_alternatif` | Abonnement alternatif (€/mois) |
 
 
+## Tests
+
+Python 3.13 requis (celui de HA récent) :
+
+```bash
+uv venv --python 3.13 .venv && uv pip install --python .venv/bin/python -r requirements_test.txt
+.venv/bin/python -m pytest
+```
+
 ## Dashboard Lovelace (ApexCharts)
 
 Voir `dashboard.yaml` pour un exemple de tableau de bord avec graphiques.
