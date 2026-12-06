@@ -75,6 +75,27 @@ views:
             name: Rouge (kWh)
             icon: mdi:circle
             icon_color: "#C62828"
+          - type: attribute
+            entity: sensor.analyse_tempo_edf_mois_courant
+            attribute: bleu_cout
+            name: Bleu (€)
+            suffix: " €"
+            icon: mdi:circle
+            icon_color: "#1565C0"
+          - type: attribute
+            entity: sensor.analyse_tempo_edf_mois_courant
+            attribute: blanc_cout
+            name: Blanc (€)
+            suffix: " €"
+            icon: mdi:circle-outline
+            icon_color: "#90A4AE"
+          - type: attribute
+            entity: sensor.analyse_tempo_edf_mois_courant
+            attribute: rouge_cout
+            name: Rouge (€)
+            suffix: " €"
+            icon: mdi:circle
+            icon_color: "#C62828"
 
       # ── Consommation mensuelle par couleur (stacked bar) ─────────────────────
       - type: custom:apexcharts-card
