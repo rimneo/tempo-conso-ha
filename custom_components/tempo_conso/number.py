@@ -10,7 +10,7 @@ from homeassistant.components.number import (
 )
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
-from homeassistant.helpers.entity import DeviceInfo
+from homeassistant.helpers.device_registry import DeviceInfo
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
 from .const import DOMAIN
@@ -19,7 +19,7 @@ from .coordinator import TempoCoordinator
 
 @dataclass(frozen=True, kw_only=True)
 class TempoNumberDescription(NumberEntityDescription):
-    config_key: str = ""
+    config_key: str
     default: float = 0.0
 
 
