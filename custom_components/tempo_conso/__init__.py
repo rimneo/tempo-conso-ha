@@ -45,6 +45,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         if (new.get("cron_hour", 6), new.get("cron_minute", 0)) != (cron_hour, cron_minute):
             await hass.config_entries.async_reload(upd_entry.entry_id)
         else:
+            coordinator.async_update_listeners()
             await coordinator.async_request_refresh()
 
     entry.async_on_unload(entry.add_update_listener(_async_options_updated))
