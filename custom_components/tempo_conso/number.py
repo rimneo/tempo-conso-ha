@@ -19,14 +19,12 @@ from .coordinator import TempoCoordinator
 
 @dataclass(frozen=True, kw_only=True)
 class TempoNumberDescription(NumberEntityDescription):
-    config_key: str
     default: float = 0.0
 
 
 NUMBER_TYPES: list[TempoNumberDescription] = [
     TempoNumberDescription(
         key="alt_hp",
-        config_key="alt_hp",
         name="Tarif alternatif HP",
         native_unit_of_measurement="€/kWh",
         native_min_value=0.01,
@@ -38,7 +36,6 @@ NUMBER_TYPES: list[TempoNumberDescription] = [
     ),
     TempoNumberDescription(
         key="alt_hc",
-        config_key="alt_hc",
         name="Tarif alternatif HC",
         native_unit_of_measurement="€/kWh",
         native_min_value=0.01,
@@ -50,7 +47,6 @@ NUMBER_TYPES: list[TempoNumberDescription] = [
     ),
     TempoNumberDescription(
         key="alt_abo",
-        config_key="alt_abo",
         name="Abonnement alternatif",
         native_unit_of_measurement="€/mois",
         native_min_value=0.0,
@@ -66,7 +62,7 @@ NUMBER_TYPES: list[TempoNumberDescription] = [
 async def async_setup_entry(
     hass: HomeAssistant, entry: ConfigEntry, async_add_entities: AddEntitiesCallback
 ) -> None:
-    coordinator: TempoCoordinator = hass.data[DOMAIN][entry.entry_id]
+    coordinator: TempoCoordinator = entry.runtime_data
     async_add_entities(TempoNumber(coordinator, desc) for desc in NUMBER_TYPES)
 
 
@@ -88,7 +84,7 @@ class TempoNumber(NumberEntity):
     @property
     def native_value(self) -> float:
         cfg = {**self._coordinator.entry.data, **self._coordinator.entry.options}
-        return cfg.get(self.entity_description.config_key, self.entity_description.default)
+        return cfg.get(self.entity_description.key, self.entity_description.default)
 
     async def async_added_to_hass(self) -> None:
         """Suit le coordinator pour refléter aussi les options modifiées via l'OptionsFlow."""
@@ -99,9 +95,8 @@ class TempoNumber(NumberEntity):
     async def async_set_native_value(self, value: float) -> None:
         """Sauvegarde la nouvelle valeur ; le listener d'options relance l'analyse."""
         new_options = {
-            **self._coordinator.entry.data,
             **self._coordinator.entry.options,
-            self.entity_description.config_key: value,
+            self.entity_description.key: value,
         }
         self.hass.config_entries.async_update_entry(
             self._coordinator.entry, options=new_options

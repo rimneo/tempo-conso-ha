@@ -2,13 +2,13 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+from datetime import datetime
 from typing import Any, Callable
 
 from homeassistant.components.sensor import (
     SensorDeviceClass,
     SensorEntity,
     SensorEntityDescription,
-    SensorStateClass,
 )
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
@@ -32,7 +32,6 @@ SENSORS: list[TempoSensorDescription] = [
         name="Consommation annuelle",
         native_unit_of_measurement="kWh",
         device_class=SensorDeviceClass.ENERGY,
-        state_class=SensorStateClass.TOTAL_INCREASING,
         icon="mdi:lightning-bolt",
         suggested_display_precision=1,
         value_fn=lambda d: d.get("annuel_kwh"),
@@ -90,7 +89,7 @@ SENSORS: list[TempoSensorDescription] = [
 async def async_setup_entry(
     hass: HomeAssistant, entry: ConfigEntry, async_add_entities: AddEntitiesCallback
 ) -> None:
-    coordinator: TempoCoordinator = hass.data[DOMAIN][entry.entry_id]
+    coordinator: TempoCoordinator = entry.runtime_data
     async_add_entities(TempoSensor(coordinator, desc) for desc in SENSORS)
 
 
@@ -116,7 +115,6 @@ class TempoSensor(CoordinatorEntity[TempoCoordinator], SensorEntity):
         raw = self.entity_description.value_fn(self.coordinator.data)
         # Convertir timestamp ISO en objet datetime pour device_class=timestamp
         if self.entity_description.device_class == SensorDeviceClass.TIMESTAMP and isinstance(raw, str):
-            from datetime import datetime
             try:
                 return datetime.fromisoformat(raw)
             except ValueError:

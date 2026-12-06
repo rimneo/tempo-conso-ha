@@ -14,7 +14,7 @@ from .coordinator import TempoCoordinator
 async def async_setup_entry(
     hass: HomeAssistant, entry: ConfigEntry, async_add_entities: AddEntitiesCallback
 ) -> None:
-    coordinator: TempoCoordinator = hass.data[DOMAIN][entry.entry_id]
+    coordinator: TempoCoordinator = entry.runtime_data
     async_add_entities([TempoButton(coordinator)])
 
 
