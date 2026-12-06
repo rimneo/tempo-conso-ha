@@ -1,8 +1,16 @@
 """Logique d'analyse Tempo (sans dépendance au module config)."""
+import calendar
+import logging
 from collections import defaultdict
-from datetime import datetime, timezone, date, timedelta
+from datetime import datetime, timezone, date, timedelta, tzinfo
 
 from .const import TARIFS_TEMPO, ABONNEMENT_TEMPO, COULEURS, PLAGES
+
+_LOGGER = logging.getLogger(__name__)
+
+
+def _jours_mois(mois: str) -> int:
+    return calendar.monthrange(int(mois[:4]), int(mois[5:7]))[1]
 
 
 def _plage(heure: int) -> str:
@@ -31,17 +39,24 @@ def _abo_tempo(d: date) -> float:
     return ABONNEMENT_TEMPO[idx][2]
 
 
-def build_hourly(stats: list[dict], cal: dict) -> list[dict]:
+def build_hourly(stats: list[dict], cal: dict, tz: tzinfo | None = None) -> list[dict]:
+    """tz : fuseau de HA (heures locales HP/HC et jour Tempo) ; défaut = fuseau du processus."""
     rows = []
+    trous = sans_tarif = 0
     for i, s in enumerate(stats):
-        ts    = datetime.fromtimestamp(s["start"] / 1000, tz=timezone.utc).astimezone()
+        ts    = datetime.fromtimestamp(s["start"] / 1000, tz=timezone.utc).astimezone(tz)
         d     = ts.date()
         h     = ts.hour
         s_val = s.get("sum")
 
         if i > 0 and s_val is not None and stats[i - 1].get("sum") is not None:
-            delta = round(s_val - stats[i - 1]["sum"], 4)
-            delta = None if delta < 0 else delta
+            if s["start"] - stats[i - 1]["start"] != 3_600_000:
+                # Trou dans les statistiques : delta non attribuable à une seule heure
+                trous += 1
+                delta = None
+            else:
+                delta = round(s_val - stats[i - 1]["sum"], 4)
+                delta = None if delta < 0 else delta
         else:
             delta = None
 
@@ -49,6 +64,8 @@ def build_hourly(stats: list[dict], cal: dict) -> list[dict]:
         plage   = _plage(h)
         tarif   = _tarif_tempo(d, couleur, plage) if couleur else None
         cout    = round(delta * tarif, 5) if (delta is not None and tarif is not None) else None
+        if delta is not None and tarif is None:
+            sans_tarif += 1
 
         rows.append({
             "datetime":         ts.strftime("%Y-%m-%d %H:%M"),
@@ -61,6 +78,10 @@ def build_hourly(stats: list[dict], cal: dict) -> list[dict]:
             "tarif_eur_kwh":    tarif or "",
             "cout_ttc_eur":     cout or "",
         })
+    if trous:
+        _LOGGER.warning("%d trou(s) dans les statistiques : heures de reprise exclues", trous)
+    if sans_tarif:
+        _LOGGER.warning("%d heure(s) sans couleur Tempo : exclues du coût Tempo", sans_tarif)
     return rows
 
 
@@ -72,8 +93,10 @@ def build_monthly(hourly: list[dict]) -> list[dict]:
         "cout_conso": 0.0,
     })
 
+    jours = defaultdict(set)
     for row in hourly:
         mois    = row["date"][:7]
+        jours[mois].add(row["date"])
         conso   = row["consommation_kwh"]
         cout    = row["cout_ttc_eur"]
         couleur = row["couleur_tempo"].lower()
@@ -98,11 +121,13 @@ def build_monthly(hourly: list[dict]) -> list[dict]:
     for mois in sorted(agg.keys()):
         m   = agg[mois]
         d   = date(int(mois[:4]), int(mois[5:7]), 1)
-        abo = _abo_tempo(d)
+        n_jours = len(jours[mois])
+        # Abonnement proratisé aux jours couverts (mois partiels en début/fin de fenêtre)
+        abo = round(_abo_tempo(d) * n_jours / _jours_mois(mois), 2)
         conso_ttc  = round(m["cout_conso"], 2)
         total_mois = round(conso_ttc + abo, 2)
 
-        row = {"mois": mois, "kwh_total": round(m["kwh_total"], 2)}
+        row = {"mois": mois, "jours": n_jours, "kwh_total": round(m["kwh_total"], 2)}
         for c in COULEURS:
             for p in PLAGES:
                 row[f"kwh_{c}_{p}"]  = round(m[f"kwh_{c}_{p}"], 2)
@@ -136,7 +161,7 @@ def build_comparison(hourly: list[dict], monthly: list[dict],
         mois      = r["mois"]
         tempo_ttc = r["total_ttc"]
         alt_conso = round(alt_monthly.get(mois, 0), 2)
-        alt_total = round(alt_conso + alt_abo, 2)
+        alt_total = round(alt_conso + alt_abo * r["jours"] / _jours_mois(mois), 2)
         gain      = round(alt_total - tempo_ttc, 2)
 
         result.append({
