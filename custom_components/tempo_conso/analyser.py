@@ -17,7 +17,8 @@ def _couleur_tempo(cal: dict, d: date, heure: int) -> str | None:
 def _tarif_tempo(d: date, couleur: str, plage: str) -> float | None:
     for t in TARIFS_TEMPO:
         if t["debut"] <= d <= t["fin"]:
-            return t.get(couleur, {}).get(plage)
+            titre = couleur.capitalize()
+            return t.get(titre, {}).get(plage)
     return None
 
 
