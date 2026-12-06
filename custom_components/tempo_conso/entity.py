@@ -11,7 +11,7 @@ def build_device_info(entry: TempoConfigEntry) -> DeviceInfo:
     """Device unique par entrée de configuration."""
     return DeviceInfo(
         identifiers={(DOMAIN, entry.entry_id)},
-        name=entry.title,
+        name="Analyse Tempo EDF",
         manufacturer="Custom",
         model="tempo-conso",
     )

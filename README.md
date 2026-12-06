@@ -42,7 +42,7 @@ Paramètres → Appareils et services → **+ Ajouter une intégration** → *An
 
 ## Sensors créés
 
-Chaque entrée crée un appareil nommé `Analyse Tempo EDF (<entité source>)`. Les identifiants d'entité ci-dessous dépendent du nom de l'appareil et de la langue de HA : ils sont donnés à titre indicatif.
+L'entrée s'affiche sous le titre `Analyse Tempo EDF (<entité source>)`. L'appareil s'appelle `Analyse Tempo EDF` : avec une seconde entrée, HA suffixe les identifiants (`_2`). Les identifiants ci-dessous dépendent aussi de la langue de HA (noms traduits) : adapter `dashboard.yaml` si besoin.
 
 | Entité | Description |
 |--------|-------------|
