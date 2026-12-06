@@ -38,11 +38,12 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
             second=0,
         )
     )
-    async def _async_options_updated(hass: HomeAssistant, entry: ConfigEntry) -> None:
+
+    async def _async_options_updated(_hass: HomeAssistant, upd_entry: ConfigEntry) -> None:
         """Recharge si l'horaire change, sinon relance simplement l'analyse."""
-        new = {**entry.data, **entry.options}
+        new = {**upd_entry.data, **upd_entry.options}
         if (new.get("cron_hour", 6), new.get("cron_minute", 0)) != (cron_hour, cron_minute):
-            await hass.config_entries.async_reload(entry.entry_id)
+            await hass.config_entries.async_reload(upd_entry.entry_id)
         else:
             await coordinator.async_request_refresh()
 
