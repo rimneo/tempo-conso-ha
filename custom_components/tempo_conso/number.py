@@ -2,10 +2,8 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import Callable
 
 from homeassistant.components.number import (
-    NumberDeviceClass,
     NumberEntity,
     NumberEntityDescription,
     NumberMode,
@@ -19,7 +17,7 @@ from .const import DOMAIN
 from .coordinator import TempoCoordinator
 
 
-@dataclass
+@dataclass(frozen=True, kw_only=True)
 class TempoNumberDescription(NumberEntityDescription):
     config_key: str = ""
     default: float = 0.0
@@ -74,6 +72,7 @@ async def async_setup_entry(
 
 class TempoNumber(NumberEntity):
     _attr_has_entity_name = True
+    _attr_should_poll = False
 
     def __init__(self, coordinator: TempoCoordinator, description: TempoNumberDescription) -> None:
         self._coordinator = coordinator
@@ -91,6 +90,12 @@ class TempoNumber(NumberEntity):
         cfg = {**self._coordinator.entry.data, **self._coordinator.entry.options}
         return cfg.get(self.entity_description.config_key, self.entity_description.default)
 
+    async def async_added_to_hass(self) -> None:
+        """Suit le coordinator pour refléter aussi les options modifiées via l'OptionsFlow."""
+        self.async_on_remove(
+            self._coordinator.async_add_listener(self.async_write_ha_state)
+        )
+
     async def async_set_native_value(self, value: float) -> None:
         """Sauvegarde la nouvelle valeur ; le listener d'options relance l'analyse."""
         new_options = {
@@ -101,3 +106,4 @@ class TempoNumber(NumberEntity):
         self.hass.config_entries.async_update_entry(
             self._coordinator.entry, options=new_options
         )
+        self.async_write_ha_state()
