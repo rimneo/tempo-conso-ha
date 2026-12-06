@@ -49,6 +49,31 @@ class TempoConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
             data_schema=STEP_USER_SCHEMA,
         )
 
+    async def async_step_reconfigure(self, user_input=None):
+        """Change l'entité source (ex. après un renommage) ; le unique_id suit."""
+        entry = self._get_reconfigure_entry()
+        if user_input is not None:
+            new = user_input["entity_id"]
+            if any(
+                e.unique_id == new and e.entry_id != entry.entry_id
+                for e in self._async_current_entries()
+            ):
+                return self.async_abort(reason="already_configured")
+            self.hass.config_entries.async_update_entry(
+                entry,
+                unique_id=new,
+                data={**entry.data, "entity_id": new},
+                title=f"Analyse Tempo EDF ({new})",
+            )
+            # L'update listener relance l'analyse avec la nouvelle entité
+            return self.async_abort(reason="reconfigure_successful")
+        return self.async_show_form(
+            step_id="reconfigure",
+            data_schema=vol.Schema({
+                vol.Required("entity_id", default=entry.data["entity_id"]): ENTITY_SELECTOR,
+            }),
+        )
+
     @staticmethod
     @callback
     def async_get_options_flow(config_entry):

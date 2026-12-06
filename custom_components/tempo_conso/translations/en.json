@@ -1,9 +1,16 @@
 {
   "config": {
     "abort": {
-      "already_configured": "This entity is already configured."
+      "already_configured": "This entity is already configured.",
+      "reconfigure_successful": "Entity updated."
     },
     "step": {
+      "reconfigure": {
+        "title": "Change the consumption entity",
+        "data": {
+          "entity_id": "Consumption entity (sensor.*)"
+        }
+      },
       "user": {
         "title": "Set up Tempo EDF Analysis",
         "data": {

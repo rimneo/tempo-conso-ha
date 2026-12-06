@@ -150,3 +150,38 @@ async def test_unload(hass: HomeAssistant, fetch):
     assert await hass.config_entries.async_unload(entry.entry_id)
     await hass.async_block_till_done()
     assert entry.state is config_entries.ConfigEntryState.NOT_LOADED
+
+
+async def test_reconfigure_changes_entity(hass: HomeAssistant, fetch):
+    entry = await _setup(hass)
+    r = await entry.start_reconfigure_flow(hass)
+    assert r["type"] == FlowResultType.FORM and r["step_id"] == "reconfigure"
+    r = await hass.config_entries.flow.async_configure(r["flow_id"], {"entity_id": "sensor.nouveau"})
+    assert r["type"] == FlowResultType.ABORT and r["reason"] == "reconfigure_successful"
+    await hass.async_block_till_done()
+    assert entry.unique_id == "sensor.nouveau"
+    assert entry.data["entity_id"] == "sensor.nouveau"
+    fetch[1].assert_awaited_with(hass, "sensor.nouveau", 365)
+
+
+async def test_empty_statistics_fail_setup(hass: HomeAssistant, fetch):
+    fetch[1].return_value = []
+    entry = MockConfigEntry(domain=DOMAIN, data=DATA, unique_id=ENTITY, version=1, minor_version=2)
+    entry.add_to_hass(hass)
+    assert not await hass.config_entries.async_setup(entry.entry_id)
+    assert entry.state is config_entries.ConfigEntryState.SETUP_RETRY
+
+
+async def test_failure_after_success_retries(hass: HomeAssistant, fetch):
+    from homeassistant.util import dt as dt_util
+    from pytest_homeassistant_custom_component.common import async_fire_time_changed
+
+    entry = await _setup(hass)
+    coordinator = entry.runtime_data
+    fetch[1].side_effect = RuntimeError("recorder indisponible")
+    await coordinator.async_refresh()
+    assert not coordinator.last_update_success
+    fetch[1].side_effect = None
+    async_fire_time_changed(hass, dt_util.utcnow() + timedelta(minutes=31))
+    await hass.async_block_till_done()
+    assert coordinator.last_update_success

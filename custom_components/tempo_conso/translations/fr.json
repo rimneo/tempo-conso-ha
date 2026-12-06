@@ -1,9 +1,16 @@
 {
   "config": {
     "abort": {
-      "already_configured": "Cette entité est déjà configurée."
+      "already_configured": "Cette entité est déjà configurée.",
+      "reconfigure_successful": "Entité mise à jour."
     },
     "step": {
+      "reconfigure": {
+        "title": "Changer l'entité de consommation",
+        "data": {
+          "entity_id": "Entité HA de consommation (sensor.*)"
+        }
+      },
       "user": {
         "title": "Configurer Analyse Tempo EDF",
         "data": {

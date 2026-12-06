@@ -31,12 +31,12 @@ Paramètres → Appareils et services → **+ Ajouter une intégration** → *An
 
 | Champ | Description | Défaut |
 |-------|-------------|--------|
-| Entité HA | `sensor.*` avec statistiques long-terme (non modifiable ensuite) | `sensor.ch1_energy` |
+| Entité HA | `sensor.*` avec statistiques long-terme (modifiable ensuite via **Reconfigurer**, par ex. après un renommage) | `sensor.ch1_energy` |
 | Jours d'historique | Période d'analyse | 365 |
 | Tarif alternatif | Nom affiché | HP/HC |
 | Prix HP alternatif | €/kWh TTC | 0.1827 |
 | Prix HC alternatif | €/kWh TTC | 0.1409 |
-| Abonnement alternatif | €/mois TTC | 18.66 |
+| Abonnement alternatif | €/mois TTC (proratisé aux jours couverts pour les mois partiels) | 18.66 |
 | Heure analyse | Heure du cron quotidien | 6 |
 | Minute analyse | Minute du cron quotidien | 0 |
 
