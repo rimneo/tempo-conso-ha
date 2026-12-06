@@ -9,7 +9,7 @@ PLAGES   = ["hp", "hc"]
 
 ABONNEMENT_TEMPO = [
     # (date_debut, date_fin, €/mois TTC)
-    (date(2025,  3,  1), date(2025,  7, 31), 16.18),
+    (date(2025,  2,  1), date(2025,  7, 31), 16.18),
     (date(2025,  8,  1), date(2026,  1, 31), 18.33),
     (date(2026,  2,  1), date(2099, 12, 31), 19.49),
 ]
