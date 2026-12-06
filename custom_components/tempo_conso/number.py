@@ -92,7 +92,7 @@ class TempoNumber(NumberEntity):
         return cfg.get(self.entity_description.config_key, self.entity_description.default)
 
     async def async_set_native_value(self, value: float) -> None:
-        """Sauvegarde la nouvelle valeur et relance l'analyse."""
+        """Sauvegarde la nouvelle valeur ; le listener d'options relance l'analyse."""
         new_options = {
             **self._coordinator.entry.data,
             **self._coordinator.entry.options,
@@ -101,5 +101,3 @@ class TempoNumber(NumberEntity):
         self.hass.config_entries.async_update_entry(
             self._coordinator.entry, options=new_options
         )
-        self.async_write_ha_state()
-        await self._coordinator.async_refresh()
