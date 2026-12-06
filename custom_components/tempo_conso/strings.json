@@ -6,13 +6,12 @@
         "data": {
           "entity_id":    "Entité HA de consommation (sensor.*)",
           "history_days": "Nombre de jours d'historique",
-          "puissance_kva":"Puissance souscrite (kVA)",
           "alt_nom":      "Nom du tarif alternatif",
-          "alt_hp":       "Prix HP alternatif (€/kWh)",
-          "alt_hc":       "Prix HC alternatif (€/kWh)",
-          "alt_abo":      "Abonnement alternatif (€/mois)",
-          "cron_hour":    "Heure d'analyse quotidienne",
-          "cron_minute":  "Minute d'analyse quotidienne"
+          "alt_hp":       "Prix HP alternatif (€/kWh TTC)",
+          "alt_hc":       "Prix HC alternatif (€/kWh TTC)",
+          "alt_abo":      "Abonnement alternatif (€/mois TTC)",
+          "cron_hour":    "Heure d'analyse quotidienne (0-23)",
+          "cron_minute":  "Minute d'analyse quotidienne (0-59)"
         }
       }
     }
@@ -24,13 +23,12 @@
         "data": {
           "entity_id":    "Entité HA de consommation (sensor.*)",
           "history_days": "Nombre de jours d'historique",
-          "puissance_kva":"Puissance souscrite (kVA)",
           "alt_nom":      "Nom du tarif alternatif",
-          "alt_hp":       "Prix HP alternatif (€/kWh)",
-          "alt_hc":       "Prix HC alternatif (€/kWh)",
-          "alt_abo":      "Abonnement alternatif (€/mois)",
-          "cron_hour":    "Heure d'analyse quotidienne",
-          "cron_minute":  "Minute d'analyse quotidienne"
+          "alt_hp":       "Prix HP alternatif (€/kWh TTC)",
+          "alt_hc":       "Prix HC alternatif (€/kWh TTC)",
+          "alt_abo":      "Abonnement alternatif (€/mois TTC)",
+          "cron_hour":    "Heure d'analyse quotidienne (0-23)",
+          "cron_minute":  "Minute d'analyse quotidienne (0-59)"
         }
       }
     }

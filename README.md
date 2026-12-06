@@ -8,12 +8,12 @@ Intégration HACS qui analyse votre consommation électrique sur le tarif **EDF 
 - Application des tarifs Tempo (Bleu/Blanc/Rouge × HP/HC) avec historique des grilles tarifaires
 - Synthèse mensuelle avec détail par couleur
 - Comparaison avec un tarif HP/HC configurable
-- 7 sensors + 1 bouton de déclenchement manuel
+- 7 sensors, 3 entités number (tarif alternatif HP, HC, abonnement) et 1 bouton de déclenchement manuel
 - Mise à jour quotidienne automatique à l'heure configurée
 
 ## Prérequis
 
-- Home Assistant 2023.3 ou supérieur
+- Home Assistant 2024.11 ou supérieur
 - Recorder activé (par défaut)
 - Entité de consommation avec statistiques long-terme (ex: `sensor.ch1_energy`)
 - [HACS](https://hacs.xyz/) installé
@@ -33,7 +33,6 @@ Paramètres → Appareils et services → **+ Ajouter une intégration** → *An
 |-------|-------------|--------|
 | Entité HA | `sensor.*` avec statistiques long-terme | `sensor.ch1_energy` |
 | Jours d'historique | Période d'analyse | 365 |
-| Puissance souscrite | kVA | 9 |
 | Tarif alternatif | Nom affiché | HP/HC |
 | Prix HP alternatif | €/kWh TTC | 0.1827 |
 | Prix HC alternatif | €/kWh TTC | 0.1409 |
@@ -54,6 +53,15 @@ Paramètres → Appareils et services → **+ Ajouter une intégration** → *An
 | `sensor.analyse_tempo_edf_derniere_mise_a_jour` | Timestamp dernière analyse |
 | `button.analyse_tempo_edf_analyser_maintenant` | Déclenche une analyse immédiate |
 
+## Entités number (modifiables)
+
+| Entité | Description |
+|--------|-------------|
+| `number.analyse_tempo_edf_tarif_alternatif_hp` | Prix HP alternatif (€/kWh) |
+| `number.analyse_tempo_edf_tarif_alternatif_hc` | Prix HC alternatif (€/kWh) |
+| `number.analyse_tempo_edf_abonnement_alternatif` | Abonnement alternatif (€/mois) |
+
+
 ## Dashboard Lovelace (ApexCharts)
 
-Voir `dashboard_example.yaml` pour un exemple de tableau de bord avec graphiques.
+Voir `dashboard.yaml` pour un exemple de tableau de bord avec graphiques.

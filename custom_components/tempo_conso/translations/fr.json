@@ -6,7 +6,6 @@
         "data": {
           "entity_id":    "Entité HA de consommation (sensor.*)",
           "history_days": "Nombre de jours d'historique",
-          "puissance_kva":"Puissance souscrite (kVA)",
           "alt_nom":      "Nom du tarif alternatif",
           "alt_hp":       "Prix HP alternatif (€/kWh TTC)",
           "alt_hc":       "Prix HC alternatif (€/kWh TTC)",
@@ -24,7 +23,6 @@
         "data": {
           "entity_id":    "Entité HA de consommation (sensor.*)",
           "history_days": "Nombre de jours d'historique",
-          "puissance_kva":"Puissance souscrite (kVA)",
           "alt_nom":      "Nom du tarif alternatif",
           "alt_hp":       "Prix HP alternatif (€/kWh TTC)",
           "alt_hc":       "Prix HC alternatif (€/kWh TTC)",
