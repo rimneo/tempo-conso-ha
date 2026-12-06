@@ -7,6 +7,12 @@ from homeassistant.core import callback
 
 from .const import DOMAIN
 
+
+def _clamp(value, lo: float, hi: float) -> float:
+    """Ramène une valeur existante dans les bornes du schéma."""
+    return min(max(float(value), lo), hi)
+
+
 STEP_USER_SCHEMA = vol.Schema({
     vol.Required("entity_id",    default="sensor.ch1_energy"): str,
     vol.Required("history_days", default=365): vol.All(int, vol.Range(min=30, max=730)),
@@ -25,8 +31,9 @@ class TempoConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
     VERSION = 1
 
     async def async_step_user(self, user_input=None):
-        errors = {}
         if user_input is not None:
+            await self.async_set_unique_id(user_input["entity_id"])
+            self._abort_if_unique_id_configured()
             return self.async_create_entry(
                 title="Analyse Tempo EDF",
                 data=user_input,
@@ -34,7 +41,6 @@ class TempoConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
         return self.async_show_form(
             step_id="user",
             data_schema=STEP_USER_SCHEMA,
-            errors=errors,
         )
 
     @staticmethod
@@ -55,9 +61,9 @@ class TempoOptionsFlow(config_entries.OptionsFlow):
             vol.Required("entity_id",    default=current.get("entity_id",    "sensor.ch1_energy")): str,
             vol.Required("history_days", default=current.get("history_days", 365)): vol.All(int, vol.Range(min=30, max=730)),
             vol.Required("alt_nom",      default=current.get("alt_nom",      "HP/HC")): str,
-            vol.Required("alt_hp",       default=current.get("alt_hp",       0.1827)): vol.All(vol.Coerce(float), vol.Range(min=0.01, max=1.0)),
-            vol.Required("alt_hc",       default=current.get("alt_hc",       0.1409)): vol.All(vol.Coerce(float), vol.Range(min=0.01, max=1.0)),
-            vol.Required("alt_abo",      default=current.get("alt_abo",      18.66)): vol.All(vol.Coerce(float), vol.Range(min=0.0, max=100.0)),
+            vol.Required("alt_hp",       default=_clamp(current.get("alt_hp", 0.1827), 0.01, 1.0)): vol.All(vol.Coerce(float), vol.Range(min=0.01, max=1.0)),
+            vol.Required("alt_hc",       default=_clamp(current.get("alt_hc", 0.1409), 0.01, 1.0)): vol.All(vol.Coerce(float), vol.Range(min=0.01, max=1.0)),
+            vol.Required("alt_abo",      default=_clamp(current.get("alt_abo", 18.66), 0.0, 100.0)): vol.All(vol.Coerce(float), vol.Range(min=0.0, max=100.0)),
             vol.Required("cron_hour",    default=current.get("cron_hour",    6)):  vol.All(int, vol.Range(min=0, max=23)),
             vol.Required("cron_minute",  default=current.get("cron_minute",  0)):  vol.All(int, vol.Range(min=0, max=59)),
         })

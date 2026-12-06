@@ -1,5 +1,8 @@
 {
   "config": {
+    "abort": {
+      "already_configured": "Cette entité est déjà configurée."
+    },
     "step": {
       "user": {
         "title": "Configurer Analyse Tempo EDF",

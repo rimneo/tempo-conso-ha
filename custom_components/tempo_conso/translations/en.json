@@ -1,0 +1,39 @@
+{
+  "config": {
+    "abort": {
+      "already_configured": "This entity is already configured."
+    },
+    "step": {
+      "user": {
+        "title": "Set up Tempo EDF Analysis",
+        "data": {
+          "entity_id":    "Consumption entity (sensor.*)",
+          "history_days": "Days of history",
+          "alt_nom":      "Alternative tariff name",
+          "alt_hp":       "Alternative peak price (€/kWh incl. tax)",
+          "alt_hc":       "Alternative off-peak price (€/kWh incl. tax)",
+          "alt_abo":      "Alternative subscription (€/month incl. tax)",
+          "cron_hour":    "Daily analysis hour (0-23)",
+          "cron_minute":  "Daily analysis minute (0-59)"
+        }
+      }
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Tempo EDF Analysis options",
+        "data": {
+          "entity_id":    "Consumption entity (sensor.*)",
+          "history_days": "Days of history",
+          "alt_nom":      "Alternative tariff name",
+          "alt_hp":       "Alternative peak price (€/kWh incl. tax)",
+          "alt_hc":       "Alternative off-peak price (€/kWh incl. tax)",
+          "alt_abo":      "Alternative subscription (€/month incl. tax)",
+          "cron_hour":    "Daily analysis hour (0-23)",
+          "cron_minute":  "Daily analysis minute (0-59)"
+        }
+      }
+    }
+  }
+}
