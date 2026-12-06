@@ -42,9 +42,25 @@ def test_abonnement_proratise_et_alt_aussi():
     assert mars["abonnement_ttc"] == round(analyser._abo_tempo(datetime(2026, 3, 1).date()) * 10 / 31, 2)
     comp = analyser.build_comparison(hourly, monthly, alt_hp=0.2, alt_hc=0.1, alt_abo=31.0)
     alt = comp[0]
-    conso_alt = alt["alt_total"] - 10.0  # 31 € × 10/31
-    assert conso_alt > 0
-    assert round(alt["alt_total"] - conso_alt, 2) == 10.0
+    # deltas de 0,5 kWh : heure creuse (< 6h ou >= 22h) à 0,1, sinon heure pleine à 0,2 ; + 31 € x 10/31
+    avec_delta = [r for r in hourly if r["consommation_kwh"] and r["tarif_eur_kwh"] != ""]
+    hc = sum(1 for r in avec_delta if int(r["heure"]) < 6 or int(r["heure"]) >= 22)
+    hp = len(avec_delta) - hc
+    assert alt["alt_total"] == round(0.5 * (hc * 0.1 + hp * 0.2) + 10.0, 2)
+
+
+def test_heure_sans_couleur_exclue_du_comparatif():
+    start = datetime(2026, 3, 1, 0, tzinfo=timezone.utc)
+    cal = {"2026-03-01": "BLEU"}  # le 2 mars n'a pas de couleur
+    hourly = analyser.build_hourly(_stats(start, 48), cal, timezone.utc)
+    monthly = analyser.build_monthly(hourly)
+    comp = analyser.build_comparison(hourly, monthly, alt_hp=0.2, alt_hc=0.1, alt_abo=0.0)
+    couverts = [r for r in hourly if r["tarif_eur_kwh"] not in (None, "") and r["consommation_kwh"]]
+    attendu = sum(
+        r["consommation_kwh"] * (0.1 if int(r["heure"]) < 6 or int(r["heure"]) >= 22 else 0.2)
+        for r in couverts
+    )
+    assert comp[0]["alt_total"] == round(attendu, 2)
 
 
 def test_mois_complet_abonnement_entier():

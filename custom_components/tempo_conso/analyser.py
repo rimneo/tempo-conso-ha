@@ -93,10 +93,10 @@ def build_monthly(hourly: list[dict]) -> list[dict]:
         "cout_conso": 0.0,
     })
 
-    jours = defaultdict(set)
+    heures = defaultdict(int)
     for row in hourly:
         mois    = row["date"][:7]
-        jours[mois].add(row["date"])
+        heures[mois] += 1
         conso   = row["consommation_kwh"]
         cout    = row["cout_ttc_eur"]
         couleur = row["couleur_tempo"].lower()
@@ -121,8 +121,8 @@ def build_monthly(hourly: list[dict]) -> list[dict]:
     for mois in sorted(agg.keys()):
         m   = agg[mois]
         d   = date(int(mois[:4]), int(mois[5:7]), 1)
-        n_jours = len(jours[mois])
-        # Abonnement proratisé aux jours couverts (mois partiels en début/fin de fenêtre)
+        n_jours = round(heures[mois] / 24, 2)
+        # Abonnement proratisé aux heures couvertes (mois partiels en début/fin de fenêtre)
         abo = round(_abo_tempo(d) * n_jours / _jours_mois(mois), 2)
         conso_ttc  = round(m["cout_conso"], 2)
         total_mois = round(conso_ttc + abo, 2)
@@ -150,6 +150,8 @@ def build_comparison(hourly: list[dict], monthly: list[dict],
         conso = row["consommation_kwh"]
         if conso in (None, "") or float(conso) < 0:
             continue
+        if row["tarif_eur_kwh"] in (None, ""):
+            continue  # heure sans couleur Tempo : exclue aussi de l'alternatif (comparaison à périmètre égal)
         h    = int(row["heure"])
         prix = alt_hc if (h < 6 or h >= 22) else alt_hp
         alt_monthly[row["date"][:7]] += float(conso) * prix
