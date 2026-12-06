@@ -163,7 +163,6 @@ def build_comparison(hourly: list[dict], monthly: list[dict],
 def extract_summary(monthly: list[dict], comparison: list[dict],
                     alt_nom: str) -> dict:
     """Extrait un dict plat de toutes les valeurs publiées dans les sensors."""
-    from datetime import datetime
     now_iso = datetime.now().astimezone().isoformat(timespec="seconds")
 
     total = next((r for r in monthly    if r["mois"] == "TOTAL"), {})

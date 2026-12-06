@@ -4,6 +4,8 @@ from __future__ import annotations
 import logging
 from datetime import timedelta
 
+import aiohttp
+
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.util.dt import utcnow
@@ -16,7 +18,7 @@ _LOGGER = logging.getLogger(__name__)
 async def async_fetch_tempo_calendar(hass: HomeAssistant) -> dict[str, str]:
     """Retourne {date_iso: couleur} depuis l'API Tempo."""
     session = async_get_clientsession(hass)
-    async with session.get(TEMPO_API_URL, timeout=15) as resp:
+    async with session.get(TEMPO_API_URL, timeout=aiohttp.ClientTimeout(total=15)) as resp:
         resp.raise_for_status()
         data = await resp.json()
     cal = {e["dateJour"]: e["libCouleur"] for e in data}
@@ -42,7 +44,7 @@ async def async_fetch_ha_statistics(
         {entity_id},
         "hour",
         None,
-        {"sum", "mean", "min", "max"},
+        {"sum"},
     )
 
     rows = []
@@ -57,17 +59,11 @@ async def async_fetch_ha_statistics(
             rows.append({
                 "start": start_ms,
                 "sum":   row.get("sum"),
-                "mean":  row.get("mean"),
-                "min":   row.get("min"),
-                "max":   row.get("max"),
             })
         else:
             rows.append({
                 "start": int(row.start.timestamp() * 1000),
                 "sum":   row.sum,
-                "mean":  row.mean,
-                "min":   row.min,
-                "max":   row.max,
             })
     rows.sort(key=lambda x: x["start"])
     _LOGGER.debug("HA recorder: %d enregistrements", len(rows))
